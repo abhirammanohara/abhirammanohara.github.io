@@ -113,11 +113,16 @@ a:hover {
   text-decoration: none;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 .site-nav {
   display: flex;
   align-items: center;
   gap: 20px;
-  flex-wrap: wrap;
 }
 
 .site-nav a {
@@ -132,7 +137,8 @@ a:hover {
   text-decoration: none;
 }
 
-.theme-toggle {
+.theme-toggle,
+.nav-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -146,9 +152,26 @@ a:hover {
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.theme-toggle:hover {
+.theme-toggle:hover,
+.nav-toggle:hover {
   background-color: var(--surface);
   color: var(--text);
+}
+
+.nav-toggle {
+  display: none;
+}
+
+.nav-toggle .icon-close {
+  display: none;
+}
+
+.nav-toggle[aria-expanded="true"] .icon-menu {
+  display: none;
+}
+
+.nav-toggle[aria-expanded="true"] .icon-close {
+  display: block;
 }
 
 .icon-moon {
@@ -626,6 +649,43 @@ h2 {
 
 /* Responsive */
 @media (max-width: 740px) {
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
+  .site-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 10px 24px 14px;
+    background-color: var(--bg);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+  }
+
+  .site-nav.open {
+    display: flex;
+  }
+
+  .site-nav a {
+    padding: 9px 4px;
+    font-size: 0.95rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  }
+
+  .site-nav a:last-child {
+    border-bottom: none;
+  }
+
   .hero-grid {
     grid-template-columns: 1fr;
     gap: 24px;
@@ -660,10 +720,6 @@ h2 {
   .hero-photo-col {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .site-nav {
-    gap: 12px;
   }
 }
 
