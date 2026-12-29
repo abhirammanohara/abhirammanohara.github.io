@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Riichi Mahjong Table</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="mahjong.css">
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <!-- Lobby View -->
+  <div id="lobby-view" class="lobby-container">
+    <div class="lobby-card">
+      <div class="lobby-header">
+        <div class="lobby-tiles-preview" aria-hidden="true">
+          <span class="mini-tile dragon-red">中</span>
+          <span class="mini-tile dragon-green">發</span>
+          <span class="mini-tile wind">東</span>
+        </div>
+        <h1>4-Player Riichi Mahjong</h1>
+        <p class="lobby-sub">Real-time peer-to-peer Japanese Riichi Mahjong. Create a table and share the invite link with up to 3 friends.</p>
+      </div>
+
+      <div class="form-group">
+        <label for="player-name">Your Name</label>
+        <input id="player-name" type="text" maxlength="18" placeholder="e.g., Abhiram" autocomplete="off">
+      </div>
+
+      <div class="lobby-actions">
+        <button id="create-room-btn" class="btn btn-primary" type="button">Create New Table</button>
+        <div class="divider"><span>or join an existing table</span></div>
+        <div class="join-row">
+          <input id="room-code-input" type="text" maxlength="12" placeholder="Room code (e.g. A7K2)" autocomplete="off">
+          <button id="join-room-btn" class="btn btn-secondary" type="button">Join</button>
+        </div>
+      </div>
+
+      <p id="lobby-status" class="status-msg" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- Waiting Room / Table View -->
+  <div id="game-view" class="game-layout" hidden>
+    <header class="top-bar">
+      <div class="top-left">
+        <span class="brand-badge">Riichi Mahjong</span>
+        <span class="room-pill">Room: <strong id="display-room-code">—</strong></span>
+        <button id="copy-invite-btn" class="btn-xs" type="button">Copy Invite Link</button>
+      </div>
+      <div class="top-center">
+        <span id="round-info">Waiting for players…</span>
+      </div>
+      <div class="top-right">
+        <button id="rules-btn" class="btn-xs" type="button">Rules</button>
+        <button id="leave-btn" class="btn-xs btn-danger" type="button">Leave</button>
+      </div>
+    </header>
+
+    <div class="main-stage">
+      <!-- Felt Table -->
+      <main class="table-felt">
+        <!-- Top Opponent (Across) -->
+        <div id="seat-top" class="seat seat-top">
+          <div class="seat-meta">
+            <span class="seat-wind" id="wind-top">W</span>
+            <span class="seat-name" id="name-top">Empty Seat</span>
+            <span class="seat-score" id="score-top">0</span>
+          </div>
+          <div class="seat-hand-back" id="hand-top"></div>
+          <div class="seat-melds" id="melds-top"></div>
+        </div>
+
+        <!-- Middle Row: Left Opponent + Center Discards + Right Opponent -->
+        <div class="table-middle">
+          <div id="seat-left" class="seat seat-side seat-left">
+            <div class="seat-meta">
+              <span class="seat-wind" id="wind-left">N</span>
+              <span class="seat-name" id="name-left">Empty Seat</span>
+              <span class="seat-score" id="score-left">0</span>
+            </div>
+            <div class="seat-hand-back vertical" id="hand-left"></div>
+            <div class="seat-melds" id="melds-left"></div>
+          </div>
+
+          <!-- Center Pool: Wall count, Turn banner, Discards -->
+          <div class="center-pool">
+            <div id="waiting-overlay" class="waiting-overlay">
+              <h2>Waiting for Players (<span id="player-count">1</span>/4)</h2>
+              <p>Share the invite link so others can join this table.</p>
+              <div id="host-controls" class="host-controls" hidden>
+                <button id="add-bot-btn" class="btn btn-secondary" type="button">+ Add Bot</button>
+                <button id="start-game-btn" class="btn btn-primary" type="button" disabled>Start Game (Need 4)</button>
+              </div>
+              <p id="guest-wait-msg" class="muted-text" hidden>Waiting for the host to start the game…</p>
+            </div>
+
+            <div id="table-center-active" class="table-center-active" hidden>
+              <div class="center-hud">
+                <div class="hud-left">
+                  <span class="wall-badge">Wall: <strong id="wall-count">0</strong></span>
+                  <span class="wall-badge">Riichi Sticks: <strong id="riichi-sticks">0</strong></span>
+                </div>
+                <div class="dora-box">
+                  <span class="dora-label">Dora Ind.</span>
+                  <div id="dora-indicators" class="dora-indicators"></div>
+                </div>
+                <span id="turn-banner" class="turn-banner">—</span>
+              </div>
+              <div id="discard-river" class="discard-river" aria-label="Discarded tiles"></div>
+            </div>
+          </div>
+
+          <div id="seat-right" class="seat seat-side seat-right">
+            <div class="seat-meta">
+              <span class="seat-wind" id="wind-right">S</span>
+              <span class="seat-name" id="name-right">Empty Seat</span>
+              <span class="seat-score" id="score-right">0</span>
+            </div>
+            <div class="seat-hand-back vertical" id="hand-right"></div>
+            <div class="seat-melds" id="melds-right"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Player (You) -->
+        <div id="seat-bottom" class="seat seat-bottom">
+          <div id="action-bar" class="action-bar" hidden>
+            <span id="action-prompt" class="action-prompt"></span>
+            <div id="action-buttons" class="action-buttons"></div>
+          </div>
+
+          <div class="player-area">
+            <div class="seat-meta self-meta">
+              <span class="seat-wind" id="wind-bottom">E</span>
+              <span class="seat-name" id="name-bottom">You</span>
+              <span class="seat-score" id="score-bottom">0</span>
+              <button id="sort-btn" class="btn-xs" type="button" title="Sort hand">Sort</button>
+            </div>
+            <div class="self-tiles-row">
+              <div id="melds-bottom" class="seat-melds"></div>
+              <div id="hand-bottom" class="self-hand" aria-label="Your hand"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Side Chat & Log -->
+      <aside class="chat-panel">
+        <div class="chat-header">Table Log &amp; Chat</div>
+        <div id="chat-messages" class="chat-messages"></div>
+        <form id="chat-form" class="chat-form">
+          <input id="chat-input" type="text" maxlength="160" placeholder="Message table…" autocomplete="off">
+          <button class="btn-xs" type="submit">Send</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Round End Modal -->
+  <div id="round-modal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <h2 id="modal-title">Round Complete</h2>
+      <p id="modal-subtitle" class="modal-sub"></p>
+      <div id="modal-hand" class="modal-hand"></div>
+      <div id="modal-scores" class="modal-scores"></div>
+      <div class="modal-actions">
+        <button id="next-round-btn" class="btn btn-primary" type="button" hidden>Next Round</button>
+        <span id="waiting-next-msg" class="muted-text" hidden>Waiting for host to start next round…</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rules-modal" class="modal-backdrop" hidden>
+    <div class="modal-card rules-card">
+      <div class="modal-top">
+        <h2>Quick Rules (Riichi Mahjong)</h2>
+        <button id="close-rules-btn" class="btn-xs" type="button">Close</button>
+      </div>
+      <ul class="rules-list">
+        <li><strong>Starting Points:</strong> 25,000 pts per player; 14-tile dead wall with Dora indicators (and Ura-Dora on Riichi wins).</li>
+        <li><strong>Yaku Required:</strong> You must have at least <strong>1 Yaku</strong> to win by <em>Ron</em> or <em>Tsumo</em> (e.g., Riichi, Menzen Tsumo, Tanyao, Yakuhai, Pinfu, Iipeikou, Toitoi, Chiitoitsu, Honitsu, Chinitsu, Sanshoku, Ittsu).</li>
+        <li><strong>Riichi:</strong> When your hand is closed and in <em>Tenpai</em> (1 tile from winning), declare <strong>Riichi</strong> (1,000-pt bet). Your hand locks and auto-discards until you win.</li>
+        <li><strong>Furiten:</strong> If any of your winning tiles is in your own discard pile, you cannot call <em>Ron</em> (only <em>Tsumo</em>).</li>
+        <li><strong>Calls:</strong> Call <strong>Chi</strong> (from player to your left), <strong>Pon</strong>, or <strong>Kan</strong>. Opening your hand forfeits closed-only Yaku.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="mahjong.js"></script>
+</body>
+</html>
