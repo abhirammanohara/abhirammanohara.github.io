@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="mahjong.css">
+  <link rel="stylesheet" href="css/mahjong.css">
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
@@ -55,6 +55,12 @@
         <span id="round-info">Waiting for players…</span>
       </div>
       <div class="top-right">
+        <select id="tile-theme-select" class="btn-xs" aria-label="Tile appearance">
+          <option value="default">Tiles: Spritesheet</option>
+          <option value="text">Tiles: Classic Text</option>
+          <option value="custom">Tiles: Load Custom…</option>
+        </select>
+        <input id="custom-sprite-input" type="file" accept="image/*" hidden>
         <button id="rules-btn" class="btn-xs" type="button">Rules</button>
         <button id="leave-btn" class="btn-xs btn-danger" type="button">Leave</button>
       </div>
@@ -99,18 +105,25 @@
             </div>
 
             <div id="table-center-active" class="table-center-active" hidden>
-              <div class="center-hud">
-                <div class="hud-left">
-                  <span class="wall-badge">Wall: <strong id="wall-count">0</strong></span>
-                  <span class="wall-badge">Riichi Sticks: <strong id="riichi-sticks">0</strong></span>
+              <div class="center-square">
+                <div id="discards-top" class="discard-pool discard-top" aria-label="Across discards"></div>
+                <div id="discards-left" class="discard-pool discard-left" aria-label="Left discards"></div>
+
+                <div class="center-hub">
+                  <div class="hub-row">
+                    <span class="wall-badge">Wall: <strong id="wall-count">0</strong></span>
+                    <span class="wall-badge">Sticks: <strong id="riichi-sticks">0</strong></span>
+                  </div>
+                  <div class="dora-box">
+                    <span class="dora-label">Dora</span>
+                    <div id="dora-indicators" class="dora-indicators"></div>
+                  </div>
+                  <span id="turn-banner" class="turn-banner">—</span>
                 </div>
-                <div class="dora-box">
-                  <span class="dora-label">Dora Ind.</span>
-                  <div id="dora-indicators" class="dora-indicators"></div>
-                </div>
-                <span id="turn-banner" class="turn-banner">—</span>
+
+                <div id="discards-right" class="discard-pool discard-right" aria-label="Right discards"></div>
+                <div id="discards-bottom" class="discard-pool discard-bottom" aria-label="Your discards"></div>
               </div>
-              <div id="discard-river" class="discard-river" aria-label="Discarded tiles"></div>
             </div>
           </div>
 
@@ -190,6 +203,6 @@
     </div>
   </div>
 
-  <script src="mahjong.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
